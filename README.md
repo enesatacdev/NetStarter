@@ -26,6 +26,61 @@ Proje, her microservis içinde **Clean Architecture (Temiz Mimari)** prensipleri
 - **Infrastructure**: Veritabanı, dış servis entegrasyonları (Application'a bağımlı).
 - **API**: REST Controller'lar ve sunum katmanı (Application ve Infrastructure'a bağımlı).
 
+### 🏗 Genel Mimari Şeması
+
+```mermaid
+graph TD
+    Client["📱 Client / SPA / Mobile"] --> Gateway["🌐 API Gateway (Ocelot)"]
+
+    subgraph Gateway_Layer [Gateway & Resiliency]
+        Gateway --> RateLimit["🛡️ Rate Limiting Middleware"]
+    end
+
+    subgraph Microservices [Microservices]
+        Order["📦 Order Service
+        (CRUD + Events)"]
+        Product["🛒 Product Service
+        (CRUD + Search)"]
+        Identity["🔐 Identity Service
+        (JWT + Features)"]
+        Notification["🔔 Notification Service
+        (SignalR)"]
+    end
+
+    Gateway --> Order
+    Gateway --> Product
+    Gateway --> Identity
+    Gateway --> Notification
+
+    subgraph Event_Bus [Message Broker]
+        Bus["🚌 MassTransit / RabbitMQ"]
+    end
+
+    Order -->|"Publish: OrderCreated"| Bus
+    Bus -->|"Consume"| Notification
+
+    subgraph Infrastructure_Layer [Infrastructure & Storage]
+        Elastic["🔍 Elasticsearch
+        (Logging / Search)"]
+        SQL["🗄️ SQL Server
+        (Data Persistence)"]
+        Redis["⚡ Redis
+        (Cache / Feature Flags)"]
+    end
+
+    Order --> SQL
+    Product --> SQL
+    Product --> Elastic
+    Identity --> Redis
+
+    Order -.->|"Logs"| Elastic
+    Product -.->|"Logs"| Elastic
+    Identity -.->|"Logs"| Elastic
+    Notification -.->|"Logs"| Elastic
+
+    Elastic --> Kibana["📊 Kibana"]
+```
+
 ### Servisler
 
 1.  **Identity Service**: Kullanıcı kaydı, giriş, token üretimi ve doğrulama.
