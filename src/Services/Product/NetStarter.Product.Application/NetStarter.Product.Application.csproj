@@ -1,0 +1,11 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NetStarter.Product.Domain\NetStarter.Product.Domain.csproj" />
+    <ProjectReference Include="..\NetStarter.Product.Infrastructure\NetStarter.Product.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\src\BuildingBlocks\NetStarter.Shared\NetStarter.Shared.csproj" />
+    <ProjectReference Include="..\..\..\..\src\BuildingBlocks\NetStarter.FeatureFlags\NetStarter.FeatureFlags.csproj" />
+  </ItemGroup>
+</Project>

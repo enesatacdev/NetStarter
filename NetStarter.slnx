@@ -1,0 +1,36 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/NetStarter.FeatureFlags/NetStarter.FeatureFlags.csproj" />
+    <Project Path="src/BuildingBlocks/NetStarter.Logging/NetStarter.Logging.csproj" />
+    <Project Path="src/BuildingBlocks/NetStarter.Messaging/NetStarter.Messaging.csproj" />
+    <Project Path="src/BuildingBlocks/NetStarter.RateLimiting/NetStarter.RateLimiting.csproj" />
+    <Project Path="src/BuildingBlocks/NetStarter.Shared/NetStarter.Shared.csproj" />
+  </Folder>
+  <Folder Name="/src/Gateway/">
+    <Project Path="src/Gateway/NetStarter.Gateway/NetStarter.Gateway.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/" />
+  <Folder Name="/src/Services/Identity/">
+    <Project Path="src/Services/Identity/NetStarter.Identity.API/NetStarter.Identity.API.csproj" />
+    <Project Path="src/Services/Identity/NetStarter.Identity.Application/NetStarter.Identity.Application.csproj" />
+    <Project Path="src/Services/Identity/NetStarter.Identity.Domain/NetStarter.Identity.Domain.csproj" />
+    <Project Path="src/Services/Identity/NetStarter.Identity.Infrastructure/NetStarter.Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Notification/">
+    <Project Path="src/Services/Notification/NetStarter.Notification.API/NetStarter.Notification.API.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Order/">
+    <Project Path="src/Services/Order/NetStarter.Order.API/NetStarter.Order.API.csproj" />
+    <Project Path="src/Services/Order/NetStarter.Order.Application/NetStarter.Order.Application.csproj" />
+    <Project Path="src/Services/Order/NetStarter.Order.Domain/NetStarter.Order.Domain.csproj" />
+    <Project Path="src/Services/Order/NetStarter.Order.Infrastructure/NetStarter.Order.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Product/">
+    <Project Path="src/Services/Product/NetStarter.Product.API/NetStarter.Product.API.csproj" />
+    <Project Path="src/Services/Product/NetStarter.Product.Application/NetStarter.Product.Application.csproj" />
+    <Project Path="src/Services/Product/NetStarter.Product.Domain/NetStarter.Product.Domain.csproj" />
+    <Project Path="src/Services/Product/NetStarter.Product.Infrastructure/NetStarter.Product.Infrastructure.csproj" />
+  </Folder>
+
+</Solution>

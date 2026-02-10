@@ -1,0 +1,206 @@
+services:
+    # ============= Infrastructure =============
+    sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        container_name: netstarter-sqlserver
+        environment:
+            ACCEPT_EULA: "Y"
+            MSSQL_SA_PASSWORD: "NetStarter123!"
+        ports:
+            - "1433:1433"
+        volumes:
+            - sqlserver-data:/var/opt/mssql
+        healthcheck:
+            test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "NetStarter123!" -Q "SELECT 1" -C || exit 1
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        networks:
+            - netstarter-network
+
+    rabbitmq:
+        image: rabbitmq:3-management
+        container_name: netstarter-rabbitmq
+        ports:
+            - "5672:5672"
+            - "15672:15672"
+        environment:
+            RABBITMQ_DEFAULT_USER: guest
+            RABBITMQ_DEFAULT_PASS: guest
+        volumes:
+            - rabbitmq-data:/var/lib/rabbitmq
+        healthcheck:
+            test: rabbitmq-diagnostics -q ping
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        networks:
+            - netstarter-network
+
+    redis:
+        image: redis:7-alpine
+        container_name: netstarter-redis
+        ports:
+            - "6379:6379"
+        volumes:
+            - redis-data:/data
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        networks:
+            - netstarter-network
+
+    elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+        container_name: netstarter-elasticsearch
+        environment:
+            - discovery.type=single-node
+            - xpack.security.enabled=false
+            - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+        ports:
+            - "9200:9200"
+        volumes:
+            - elasticsearch-data:/usr/share/elasticsearch/data
+        healthcheck:
+            test: curl -s http://localhost:9200/_cluster/health | grep -q '"status":"green\|yellow"'
+            interval: 15s
+            timeout: 10s
+            retries: 5
+        networks:
+            - netstarter-network
+
+    kibana:
+        image: docker.elastic.co/kibana/kibana:8.12.0
+        container_name: netstarter-kibana
+        environment:
+            ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+        ports:
+            - "5601:5601"
+        depends_on:
+            elasticsearch:
+                condition: service_healthy
+        networks:
+            - netstarter-network
+
+    # ============= Services =============
+    gateway:
+        build:
+            context: ..
+            dockerfile: src/Gateway/NetStarter.Gateway/Dockerfile
+        container_name: netstarter-gateway
+        ports:
+            - "5000:8080"
+        environment:
+            - ASPNETCORE_ENVIRONMENT=Development
+            - Elasticsearch__Url=http://elasticsearch:9200
+        depends_on:
+            identity-api:
+                condition: service_started
+            product-api:
+                condition: service_started
+            order-api:
+                condition: service_started
+            notification-api:
+                condition: service_started
+        networks:
+            - netstarter-network
+
+    identity-api:
+        build:
+            context: ..
+            dockerfile: src/Services/Identity/NetStarter.Identity.API/Dockerfile
+        container_name: netstarter-identity-api
+        ports:
+            - "5001:8080"
+        environment:
+            - ASPNETCORE_ENVIRONMENT=Development
+            - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=NetStarter_Identity;User Id=sa;Password=NetStarter123!;TrustServerCertificate=true
+            - ConnectionStrings__Redis=redis:6379
+            - RabbitMQ__Host=rabbitmq
+            - Elasticsearch__Url=http://elasticsearch:9200
+        depends_on:
+            sqlserver:
+                condition: service_healthy
+            rabbitmq:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        networks:
+            - netstarter-network
+
+    product-api:
+        build:
+            context: ..
+            dockerfile: src/Services/Product/NetStarter.Product.API/Dockerfile
+        container_name: netstarter-product-api
+        ports:
+            - "5002:8080"
+        environment:
+            - ASPNETCORE_ENVIRONMENT=Development
+            - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=NetStarter_Product;User Id=sa;Password=NetStarter123!;TrustServerCertificate=true
+            - ConnectionStrings__Redis=redis:6379
+            - Elasticsearch__Url=http://elasticsearch:9200
+        depends_on:
+            sqlserver:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+            elasticsearch:
+                condition: service_healthy
+        networks:
+            - netstarter-network
+
+    order-api:
+        build:
+            context: ..
+            dockerfile: src/Services/Order/NetStarter.Order.API/Dockerfile
+        container_name: netstarter-order-api
+        ports:
+            - "5003:8080"
+        environment:
+            - ASPNETCORE_ENVIRONMENT=Development
+            - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=NetStarter_Order;User Id=sa;Password=NetStarter123!;TrustServerCertificate=true
+            - ConnectionStrings__Redis=redis:6379
+            - RabbitMQ__Host=rabbitmq
+            - Elasticsearch__Url=http://elasticsearch:9200
+        depends_on:
+            sqlserver:
+                condition: service_healthy
+            rabbitmq:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        networks:
+            - netstarter-network
+
+    notification-api:
+        build:
+            context: ..
+            dockerfile: src/Services/Notification/NetStarter.Notification.API/Dockerfile
+        container_name: netstarter-notification-api
+        ports:
+            - "5004:8080"
+        environment:
+            - ASPNETCORE_ENVIRONMENT=Development
+            - ConnectionStrings__Redis=redis:6379
+            - RabbitMQ__Host=rabbitmq
+            - Elasticsearch__Url=http://elasticsearch:9200
+        depends_on:
+            rabbitmq:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        networks:
+            - netstarter-network
+
+volumes:
+    sqlserver-data:
+    rabbitmq-data:
+    redis-data:
+    elasticsearch-data:
+
+networks:
+    netstarter-network:
+        driver: bridge

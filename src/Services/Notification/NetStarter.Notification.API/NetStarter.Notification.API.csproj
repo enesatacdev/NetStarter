@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.*" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\BuildingBlocks\NetStarter.Shared\NetStarter.Shared.csproj" />
+    <ProjectReference Include="..\..\..\..\src\BuildingBlocks\NetStarter.Messaging\NetStarter.Messaging.csproj" />
+    <ProjectReference Include="..\..\..\..\src\BuildingBlocks\NetStarter.Logging\NetStarter.Logging.csproj" />
+    <ProjectReference Include="..\..\..\..\src\BuildingBlocks\NetStarter.FeatureFlags\NetStarter.FeatureFlags.csproj" />
+    <ProjectReference Include="..\..\..\..\src\BuildingBlocks\NetStarter.RateLimiting\NetStarter.RateLimiting.csproj" />
+  </ItemGroup>
+</Project>

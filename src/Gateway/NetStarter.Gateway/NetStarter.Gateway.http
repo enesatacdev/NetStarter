@@ -1,0 +1,6 @@
+@NetStarter.Gateway_HostAddress = http://localhost:5192
+
+GET {{NetStarter.Gateway_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
